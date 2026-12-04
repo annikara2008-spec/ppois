@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
@@ -14,8 +17,12 @@ jobs:
       - name: Скачивание кода
         uses: actions/checkout@v4
 
-      - name: Установка утилит
-        run: sudo apt-get update && sudo apt-get install -y cmake g++ lcov doxygen
+      - name: Установка утилит, линтера и компиляторов
+        run: sudo apt-get update && sudo apt-get install -y cmake g++ lcov doxygen cppcheck g++-mingw-w64-x86-64
+
+      - name: Проверка качества кода (статический анализ / линтер)
+        working-directory: lab1
+        run: cppcheck --enable=warning,style,performance,portability --suppress=missingIncludeSystem --error-exitcode=1 src/
 
       - name: Сборка проекта с поддержкой покрытия
         working-directory: lab1
@@ -37,3 +44,15 @@ jobs:
       - name: Генерация документации Doxygen
         working-directory: lab1
         run: doxygen Doxyfile
+
+      - name: Сборка автономного исполняемого файла для релиза
+        working-directory: lab1
+        run: x86_64-w64-mingw32-g++ -std=c++17 -static src/main.cpp src/Set.cpp -o lab1_app.exe
+
+      - name: Публикация артефакта в Releases
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: lab1-v1.0.${{ github.run_number }}
+          name: Lab 1 Release (Build ${{ github.run_number }})
+          files: lab1/lab1_app.exe
