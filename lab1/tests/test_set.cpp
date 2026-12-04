@@ -63,17 +63,17 @@ TEST(SetTest, SetOperations) {
     Set diffSet = a - b;
     EXPECT_EQ(diffSet, Set("{a}"));
 
-    Set temp = a;
-    temp += b;
-    EXPECT_EQ(temp, unionSet);
+    Set workingSet = a;
+    workingSet += b;
+    EXPECT_EQ(workingSet, unionSet);
 
-    temp = a;
-    temp *= b;
-    EXPECT_EQ(temp, intersectSet);
+    workingSet = a;
+    workingSet *= b;
+    EXPECT_EQ(workingSet, intersectSet);
 
-    temp = a;
-    temp -= b;
-    EXPECT_EQ(temp, diffSet);
+    workingSet = a;
+    workingSet -= b;
+    EXPECT_EQ(workingSet, diffSet);
 }
 
 TEST(SetTest, BooleanSet) {

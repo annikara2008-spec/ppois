@@ -21,6 +21,9 @@ private:
     /// Вспомогательный парсер строки в множество
     static Set parse(const std::string& str, size_t& pos);
 
+    /// Вспомогательный парсер содержимого фигурных скобок
+    static Set parseSet(const std::string& str, size_t& pos);
+
 public:
     /// Конструктор по умолчанию (создаёт пустое множество)
     Set();

@@ -34,42 +34,43 @@ string Set::trim(const string& str) {
     return str.substr(first, (last - first + 1));
 }
 
+Set Set::parseSet(const string& str, size_t& pos) {
+    Set result;
+    result.isAtom = false;
+    pos++; // пропускаем '{'
+
+    while (pos < str.size()) {
+        while (pos < str.size() && (str[pos] == ' ' || str[pos] == ',')) {
+            pos++;
+        }
+        if (pos < str.size() && str[pos] == '}') {
+            pos++; // пропускаем '}'
+            return result;
+        }
+        result.add(parse(str, pos));
+    }
+    throw invalid_argument("Ошибка: не закрыта фигурная скобка '}'");
+}
+
 Set Set::parse(const string& str, size_t& pos) {
     while (pos < str.size() && (str[pos] == ' ' || str[pos] == ',')) {
         pos++;
     }
-
     if (pos >= str.size()) {
         return Set();
     }
-
     if (str[pos] == '{') {
-        Set result;
-        result.isAtom = false;
-        pos++;
-
-        while (pos < str.size()) {
-            while (pos < str.size() && (str[pos] == ' ' || str[pos] == ',')) {
-                pos++;
-            }
-            if (pos < str.size() && str[pos] == '}') {
-                pos++;
-                return result;
-            }
-            Set element = parse(str, pos);
-            result.add(element);
-        }
-        throw invalid_argument("Ошибка: не закрыта фигурная скобка '}'");
-    } else {
-        Set atom;
-        atom.isAtom = true;
-        size_t start = pos;
-        while (pos < str.size() && str[pos] != ',' && str[pos] != '}') {
-            pos++;
-        }
-        atom.value = trim(str.substr(start, pos - start));
-        return atom;
+        return parseSet(str, pos);
     }
+
+    Set atom;
+    atom.isAtom = true;
+    size_t start = pos;
+    while (pos < str.size() && str[pos] != ',' && str[pos] != '}') {
+        pos++;
+    }
+    atom.value = trim(str.substr(start, pos - start));
+    return atom;
 }
 
 bool Set::isEmpty() const {
