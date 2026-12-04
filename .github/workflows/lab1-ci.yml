@@ -30,8 +30,8 @@ jobs:
       - name: Проверка покрытия кода тестами (>90%)
         working-directory: lab1
         run: |
-          lcov --capture --directory build --output-file coverage.info
-          lcov --remove coverage.info '/usr/*' '*/_deps/*' '*/tests/*' --output-file coverage.info
+          lcov --capture --directory build --output-file coverage.info --ignore-errors inconsistent,inconsistent
+          lcov --remove coverage.info '/usr/*' '*/_deps/*' '*/tests/*' --output-file coverage.info --ignore-errors inconsistent,inconsistent,unused
           lcov --list coverage.info
 
       - name: Генерация документации Doxygen
