@@ -23,8 +23,8 @@ public:
     Multiset& operator=(const Multiset& other);
     ~Multiset() override = default;
 
-    bool isEmpty() const;
-    size_t cardinality() const;
+    bool isEmpty() const override;
+    size_t cardinality() const override;
 
     void add(const Multiset& item);
     void add(const std::string& itemStr);
@@ -48,7 +48,7 @@ public:
     Multiset& operator-=(const Multiset& other);
 
     Multiset boolean() const;
-    std::string toString() const;
+    std::string toString() const override;
 
     friend std::ostream& operator<<(std::ostream& os, const Multiset& mset);
     friend std::istream& operator>>(std::istream& is, Multiset& mset);

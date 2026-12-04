@@ -41,10 +41,10 @@ public:
     virtual ~Set() = default;
 
     /// Проверка на пустое множество
-    bool isEmpty() const;
+    virtual bool isEmpty() const;
 
     /// Определение мощности множества (количества элементов)
-    size_t cardinality() const;
+    virtual size_t cardinality() const;
 
     /// Добавление элемента (множества или атома)
     void add(const Set& item);
@@ -86,7 +86,7 @@ public:
     Set boolean() const;
 
     /// Перевод множества в красивую строку
-    std::string toString() const;
+    virtual std::string toString() const;
 
     /// Вывод множества в поток
     friend std::ostream& operator<<(std::ostream& os, const Set& set);
