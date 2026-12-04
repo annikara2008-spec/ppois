@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Основная программа с консольным меню
-add_executable(lab1_app src/main.cpp src/Set.cpp)
+add_executable(lab1_app src/main.cpp src/Set.cpp src/Multiset.cpp)
 target_include_directories(lab1_app PRIVATE src)
 
 # Скачивание библиотеки GoogleTest для тестов
@@ -19,7 +19,7 @@ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 enable_testing()
-add_executable(lab1_tests tests/test_set.cpp src/Set.cpp)
+add_executable(lab1_tests tests/test_set.cpp src/Set.cpp src/Multiset.cpp)
 target_include_directories(lab1_tests PRIVATE src)
 target_link_libraries(lab1_tests GTest::gtest_main)
 

@@ -9,6 +9,7 @@
 *.obj
 *.pdb
 *.ilk
+*.gcov
 
 # Папки сборки (CMake, Make, MSBuild)
 build/

@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include <sstream>
 #include "Set.h"
+#include "Multiset.h"
 
 using namespace std;
 
@@ -98,4 +99,50 @@ TEST(SetTest, StreamOperatorsAndExceptions) {
 
     EXPECT_THROW(Set("{a, b"), invalid_argument);
 }
+
+TEST(MultisetTest, DuplicatesAndEquality) {
+    Multiset m1("{a, a, c, {a, b, b}, {}}");
+    Multiset m2("{{}, {b, a, b}, c, a, a}");
+    Multiset m3("{a, c, {a, b}}");
+
+    EXPECT_EQ(m1, m2);
+    EXPECT_NE(m1, m3);
+    EXPECT_EQ(m1.cardinality(), 5);
+
+    m1.add("a");
+    EXPECT_EQ(m1.cardinality(), 6);
+    EXPECT_TRUE(m1.remove("a"));
+    EXPECT_EQ(m1.cardinality(), 5);
+}
+
+TEST(MultisetTest, OperationsAndBoolean) {
+    Multiset a("{a, a, b}");
+    Multiset b("{a, b, b}");
+
+    EXPECT_EQ(a + b, Multiset("{a, a, a, b, b, b}"));
+    EXPECT_EQ(a * b, Multiset("{a, b}"));
+    EXPECT_EQ(a - b, Multiset("{a}"));
+
+    Multiset boolSet = Multiset("{x, x}").boolean();
+    EXPECT_EQ(boolSet.cardinality(), 4);
+    EXPECT_TRUE(boolSet["{x, x}"]);
+}
+
+TEST(MultisetTest, CopyStreamsAndErrors) {
+    Multiset m1("{1, 1, {2}}");
+    Multiset m2(m1);
+    Multiset m3;
+    m3 = m1;
+    EXPECT_EQ(m1, m2);
+    EXPECT_EQ(m1, m3);
+
+    stringstream ss("{a, a}");
+    ss >> m3;
+    stringstream out;
+    out << m3;
+    EXPECT_EQ(out.str(), "{a, a}");
+
+    EXPECT_THROW(Multiset("{a, a"), invalid_argument);
+}
+
 
