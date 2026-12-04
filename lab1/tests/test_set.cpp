@@ -49,3 +49,53 @@ TEST(SetTest, AddRemoveAndMembership) {
     EXPECT_FALSE(s.remove("b"));
     EXPECT_EQ(s.cardinality(), 3);
 }
+
+TEST(SetTest, SetOperations) {
+    Set a("{a, b, {c}}");
+    Set b("{b, {c}, d}");
+
+    Set unionSet = a + b;
+    EXPECT_EQ(unionSet, Set("{a, b, {c}, d}"));
+
+    Set intersectSet = a * b;
+    EXPECT_EQ(intersectSet, Set("{b, {c}}"));
+
+    Set diffSet = a - b;
+    EXPECT_EQ(diffSet, Set("{a}"));
+
+    Set temp = a;
+    temp += b;
+    EXPECT_EQ(temp, unionSet);
+
+    temp = a;
+    temp *= b;
+    EXPECT_EQ(temp, intersectSet);
+
+    temp = a;
+    temp -= b;
+    EXPECT_EQ(temp, diffSet);
+}
+
+TEST(SetTest, BooleanSet) {
+    Set s("{a, b}");
+    Set b = s.boolean();
+    EXPECT_EQ(b.cardinality(), 4);
+    EXPECT_TRUE(b["{}"]);
+    EXPECT_TRUE(b["{a}"]);
+    EXPECT_TRUE(b["{b}"]);
+    EXPECT_TRUE(b["{a, b}"]);
+}
+
+TEST(SetTest, StreamOperatorsAndExceptions) {
+    Set s;
+    stringstream ss("{1, 2, {3}}");
+    ss >> s;
+    EXPECT_EQ(s.cardinality(), 3);
+
+    stringstream out;
+    out << s;
+    EXPECT_EQ(out.str(), "{1, 2, {3}}");
+
+    EXPECT_THROW(Set("{a, b"), invalid_argument);
+}
+
