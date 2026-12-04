@@ -16,6 +16,7 @@ cmake-build-*/
 out/
 bin/
 obj/
+docs/
 
 # Системные файлы Windows
 Thumbs.db

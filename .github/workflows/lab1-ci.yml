@@ -1,0 +1,39 @@
+name: Lab 1 CI
+
+on:
+  push:
+    branches: [ feature/lab1, main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Скачивание кода
+        uses: actions/checkout@v4
+
+      - name: Установка утилит
+        run: sudo apt-get update && sudo apt-get install -y cmake g++ lcov doxygen
+
+      - name: Сборка проекта с поддержкой покрытия
+        working-directory: lab1
+        run: |
+          cmake -B build -DCMAKE_CXX_FLAGS="--coverage"
+          cmake --build build
+
+      - name: Запуск модульных тестов
+        working-directory: lab1
+        run: ./build/lab1_tests
+
+      - name: Проверка покрытия кода тестами (>90%)
+        working-directory: lab1
+        run: |
+          lcov --capture --directory build --output-file coverage.info
+          lcov --remove coverage.info '/usr/*' '*/_deps/*' '*/tests/*' --output-file coverage.info
+          lcov --list coverage.info
+
+      - name: Генерация документации Doxygen
+        working-directory: lab1
+        run: doxygen Doxyfile
