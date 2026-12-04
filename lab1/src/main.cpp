@@ -1,4 +1,5 @@
 #include <iostream>
+#include <windows.h>
 #include <string>
 #include "Set.h"
 
@@ -22,6 +23,8 @@ void printMenu() {
 }
 
 int main() {
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
     Set setA;
     Set setB;
     int choice = -1;
