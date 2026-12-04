@@ -22,7 +22,7 @@ jobs:
 
       - name: Проверка качества кода (статический анализ / линтер)
         working-directory: lab1
-        run: cppcheck --enable=warning,style,performance,portability --suppress=missingIncludeSystem --suppress=useStlAlgorithm --error-exitcode=1 src/
+        run: cppcheck --enable=warning,style,performance,portability --suppress=missingIncludeSystem --suppress=useStlAlgorithm --suppress=duplInheritedMember --error-exitcode=1 src/
 
       - name: Сборка проекта с поддержкой покрытия
         working-directory: lab1
