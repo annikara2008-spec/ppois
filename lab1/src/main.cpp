@@ -63,7 +63,9 @@ void runMode(const string& title) {
         try {
             if (choice == 1) { cout << "Введите A: "; cin >> a; }
             else if (choice == 2) { cout << "Введите B: "; cin >> b; }
-            else if (choice == 3) cout << "A = " << a << "\nB = " << b << "\n";
+            else if (choice == 3) {
+             cout << "A = " << a << " (мощность: " << a.cardinality() << ")\n";
+             cout << "B = " << b << " (мощность: " << b.cardinality() << ")\n";}
             else if (choice >= 4 && choice <= 6) handleEdit(choice, a);
             else if (choice >= 7 && choice <= 11) handleMath(choice, a, b);
         } catch (const exception& e) {
