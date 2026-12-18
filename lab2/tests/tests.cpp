@@ -174,7 +174,9 @@ void testEditionCopyShelf() {
     check("copy sold state", itemCopy.status == "sold");
     check("copy sale reduces edition", itemCopy.edition.stock == 4);
     throws<BookUnavailableException>("copy sold twice", [&] { itemCopy.sell(); });
-    throws<InvalidOrderStateException>("copy release without reserve", [&] { itemCopy.releaseReservation(); });
+    throws<InvalidOrderStateException>("copy release without reserve", [&] {
+        itemCopy.releaseReservation();
+    });
     BookCopy unavailable = copy();
     unavailable.status = "sold";
     throws<BookUnavailableException>("copy reserve unavailable", [&] { unavailable.reserve(); });
@@ -489,7 +491,8 @@ void testMovementInventoryReorder() {
     check("reorder buffer", rule.expectedBuffer() == 12);
     rule.disable();
     check("reorder disabled", !rule.shouldReorder());
-    check("no reorder quantity when stock above target", ReorderRule{edition(12), 3, 10, 4, true}.quantityToOrder() == 0);
+    ReorderRule stocked{edition(12), 3, 10, 4, true};
+    check("no reorder quantity when stock above target", stocked.quantityToOrder() == 0);
 }
 
 void testEmployeePoliciesAuditReport() {
@@ -591,15 +594,18 @@ void testWarehouseService() {
     });
     service.sellBook("9785000000007");
     check("service sells copy", service.catalog()[0].stock == 4);
+    const int remainingCopies = service.catalog()[0].stock;
     throws<InvalidBarcodeException>("service unknown barcode", [&] {
         service.releaseReservation("missing");
     });
     WarehouseReport report = service.generateReport("today");
     check("service generated report", report.finalized && report.totalTitles == 1);
     throws<WarehouseException>("service report without date", [&] { service.generateReport(""); });
-    for (int i = 0; i < 4; ++i) service.sellBook("9785000000007");
+    for (int sold = 0; sold < remainingCopies; ++sold) service.sellBook("9785000000007");
     throws<InsufficientStockException>("service sold out", [&] { service.sellBook("9785000000007"); });
-    throws<BookUnavailableException>("service reserve sold out", [&] { service.reserveBook("9785000000007"); });
+    throws<BookUnavailableException>("service reserve sold out", [&] {
+        service.reserveBook("9785000000007");
+    });
 }
 
 } // namespace

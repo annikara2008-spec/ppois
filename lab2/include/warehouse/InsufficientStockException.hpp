@@ -1,13 +1,7 @@
 #pragma once
 
-#include "warehouse_common.hpp"
 #include "WarehouseException.hpp"
-#include "InvalidIsbnException.hpp"
-#include "InvalidBarcodeException.hpp"
-#include "InvalidAddressException.hpp"
-#include "BookUnavailableException.hpp"
-#include "CapacityExceededException.hpp"
-#include "InvalidOrderStateException.hpp"
+#include <string>
 
 class InsufficientStockException : public WarehouseException {
 public:

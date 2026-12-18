@@ -1,22 +1,39 @@
 #include "WorkShift.hpp"
 
-int WorkShift::durationHours() const { return endHour >= startHour ? endHour - startHour : 24 - startHour + endHour; }
+#include "EmployeeUnavailableException.hpp"
+
+namespace {
+
+constexpr int kHoursPerDay = 24;
+constexpr int kLastHourOfDay = kHoursPerDay - 1;
+
+bool isValidHour(int hour) { return hour >= 0 && hour <= kLastHourOfDay; }
+
+// Конец смены на 48-часовой шкале: ночная смена заканчивается на следующие сутки.
+int unwrappedEnd(int startHour, int endHour) {
+    return endHour < startHour ? endHour + kHoursPerDay : endHour;
+}
+
+} // namespace
+
+int WorkShift::durationHours() const { return unwrappedEnd(startHour, endHour) - startHour; }
 
 bool WorkShift::overlaps(const WorkShift& other) const {
-        if (employee.employeeNumber != other.employee.employeeNumber || date != other.date) return false;
-        const int day = 24 * 60;
-        const int thisStart = startHour * 60;
-        const int thisEnd = (endHour <= startHour ? endHour + 24 : endHour) * 60;
-        const int otherStart = other.startHour * 60;
-        const int otherEnd = (other.endHour <= other.startHour ? other.endHour + 24 : other.endHour) * 60;
-        for (int offset = -day; offset <= day; offset += day)
-            if (thisStart < otherEnd + offset && otherStart + offset < thisEnd) return true;
-        return false;
+    const bool sameEmployee = employee.employeeNumber == other.employee.employeeNumber;
+    if (!sameEmployee || date != other.date) return false;
+    const int thisEnd = unwrappedEnd(startHour, endHour);
+    const int otherEnd = unwrappedEnd(other.startHour, other.endHour);
+    for (int dayOffset = -kHoursPerDay; dayOffset <= kHoursPerDay; dayOffset += kHoursPerDay) {
+        const int shiftedStart = other.startHour + dayOffset;
+        const int shiftedEnd = otherEnd + dayOffset;
+        if (startHour < shiftedEnd && shiftedStart < thisEnd) return true;
     }
+    return false;
+}
 
 void WorkShift::validate() const {
-        if (!employee.canWork() || startHour < 0 || startHour > 23 || endHour < 0 || endHour > 23 ||
-            startHour == endHour) throw EmployeeUnavailableException("Некорректная рабочая смена");
-    }
+    const bool hoursValid = isValidHour(startHour) && isValidHour(endHour) && startHour != endHour;
+    if (!employee.canWork() || !hoursValid) throw EmployeeUnavailableException("Некорректная рабочая смена");
+}
 
 double WorkShift::laborCost() const { return employee.hourlyRate * durationHours(); }

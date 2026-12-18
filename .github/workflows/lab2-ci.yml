@@ -1,0 +1,124 @@
+name: Lab 2 CI
+
+on:
+  push:
+    branches: [ feature2, main ]
+    paths: [ 'lab2/**', '.github/workflows/lab2-ci.yml' ]
+  pull_request:
+    branches: [ main ]
+    paths: [ 'lab2/**', '.github/workflows/lab2-ci.yml' ]
+
+permissions:
+  contents: write
+
+env:
+  COVERAGE_THRESHOLD: 90
+
+defaults:
+  run:
+    working-directory: lab2
+
+jobs:
+  lint:
+    name: Статический анализ (cppcheck)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установка cppcheck
+        run: sudo apt-get update && sudo apt-get install -y cppcheck
+
+      - name: Проверка качества кода
+        run: |
+          cppcheck --enable=warning,style,performance,portability \
+                   --std=c++17 \
+                   --suppress=missingIncludeSystem \
+                   --suppress=useStlAlgorithm \
+                   --error-exitcode=1 \
+                   -I include/warehouse \
+                   src app
+
+  test:
+    name: Сборка, тесты и покрытие
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установка инструментов
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ lcov
+
+      - name: Сборка с инструментированием покрытия
+        run: |
+          cmake -S . -B build -G Ninja -DWAREHOUSE_COVERAGE=ON
+          cmake --build build
+
+      - name: Запуск модульных тестов
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Сбор покрытия кода
+        run: |
+          lcov --capture --directory build --output-file coverage.info \
+               --ignore-errors inconsistent,mismatch,unused
+          lcov --remove coverage.info '/usr/*' '*/tests/*' '*/app/*' \
+               --output-file coverage.info --ignore-errors inconsistent,mismatch,unused
+          lcov --list coverage.info
+
+      - name: Проверка порога покрытия (>= ${{ env.COVERAGE_THRESHOLD }}%)
+        run: |
+          COVERAGE=$(lcov --summary coverage.info 2>&1 | awk '/lines/ { gsub("%", "", $2); print $2 }')
+          echo "Покрытие строк: ${COVERAGE}%"
+          awk -v actual="$COVERAGE" -v threshold="$COVERAGE_THRESHOLD" \
+              'BEGIN { if (actual + 0 < threshold + 0) { print "Покрытие ниже порога"; exit 1 } }'
+
+      - name: Публикация отчёта о покрытии как артефакта workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab2-coverage
+          path: lab2/coverage.info
+
+  release:
+    name: Сборка и публикация релиза
+    needs: [ lint, test ]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установка компиляторов
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ g++-mingw-w64-x86-64 file
+
+      - name: Сборка автономного бинарника для Linux
+        run: |
+          cmake -S . -B build-linux -G Ninja -DCMAKE_BUILD_TYPE=Release -DWAREHOUSE_STATIC=ON
+          cmake --build build-linux --target warehouse
+          cp build-linux/warehouse warehouse-linux-x64
+
+      - name: Сборка автономного исполняемого файла для Windows
+        run: |
+          cmake -S . -B build-windows -G Ninja -DCMAKE_BUILD_TYPE=Release -DWAREHOUSE_STATIC=ON \
+                -DCMAKE_SYSTEM_NAME=Windows \
+                -DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-g++
+          cmake --build build-windows --target warehouse
+          cp build-windows/warehouse.exe warehouse-windows-x64.exe
+
+      - name: Проверка, что артефакт запускается без зависимостей
+        run: |
+          file warehouse-linux-x64
+          printf '0\n' | ./warehouse-linux-x64 > /dev/null
+          echo "Linux-бинарник запускается"
+
+      - name: Публикация в Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: lab2-v1.0.${{ github.run_number }}
+          name: Lab 2 Release (Build ${{ github.run_number }})
+          body: |
+            Книжный склад — автономные сборки консольного приложения.
+
+            - `warehouse-windows-x64.exe` — Windows 10+, зависимостей нет.
+            - `warehouse-linux-x64` — Linux x86-64, статическая линковка.
+
+            Запуск: скачать файл и выполнить в терминале; управление — через цифровое меню.
+          files: |
+            lab2/warehouse-windows-x64.exe
+            lab2/warehouse-linux-x64

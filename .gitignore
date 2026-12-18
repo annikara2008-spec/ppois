@@ -10,6 +10,8 @@
 *.pdb
 *.ilk
 *.gcov
+*.gcda
+*.gcno
 
 # Папки сборки (CMake, Make, MSBuild)
 build/
