@@ -1,6 +1,7 @@
 #pragma once
 
-#include "warehouse_common.hpp"
+#include <stdexcept>
+#include <string>
 
 class WarehouseException : public std::runtime_error {
 public:

@@ -1,17 +1,17 @@
 #pragma once
 
-#include "warehouse_common.hpp"
-#include "WarehouseException.hpp"
 #include "Address.hpp"
 #include "Zone.hpp"
+#include <string>
+#include <vector>
 
 class Warehouse {
 public:
     std::string name;
     Address address;
     std::vector<Zone> zones;
-    int capacity;
-    bool acceptingDeliveries;
+    int capacity = 0;
+    bool acceptingDeliveries = false;
 
     void validate() const;
     void addZone(const Zone& zone);

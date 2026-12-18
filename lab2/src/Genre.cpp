@@ -1,11 +1,30 @@
 #include "Genre.hpp"
 
+#include <algorithm>
+
+namespace {
+
+constexpr double kMinimumDemandScore = 0.0;
+constexpr double kMaximumDemandScore = 100.0;
+constexpr double kSaleDemandIncrement = 1.0;
+constexpr double kReturnDemandDecrement = 0.5;
+constexpr double kHighDemandThreshold = 70.0;
+constexpr double kMediumDemandThreshold = 30.0;
+
+} // namespace
+
 bool Genre::isSuitableFor(int age) const { return age >= minimumAge && age <= maximumAge; }
 
-void Genre::registerSale() { demandScore = std::min(100.0, demandScore + 1.0); }
+void Genre::registerSale() {
+    demandScore = std::min(kMaximumDemandScore, demandScore + kSaleDemandIncrement);
+}
 
-void Genre::registerReturn() { demandScore = std::max(0.0, demandScore - 0.5); }
+void Genre::registerReturn() {
+    demandScore = std::max(kMinimumDemandScore, demandScore - kReturnDemandDecrement);
+}
 
 std::string Genre::popularity() const {
-        return demandScore >= 70 ? "высокий спрос" : demandScore >= 30 ? "средний спрос" : "низкий спрос";
-    }
+    if (demandScore >= kHighDemandThreshold) return "высокий спрос";
+    if (demandScore >= kMediumDemandThreshold) return "средний спрос";
+    return "низкий спрос";
+}
