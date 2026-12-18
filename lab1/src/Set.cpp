@@ -5,6 +5,8 @@ using namespace std;
 
 Set::Set() : isAtom(false), value("") {}
 
+//читаем и преобразовываем
+
 Set::Set(const string& str) {
     string cleanStr = trim(str);
     if (cleanStr.empty()) {
@@ -15,8 +17,12 @@ Set::Set(const string& str) {
     *this = parse(cleanStr, pos);
 }
 
+//конструктор копирования
+
 Set::Set(const Set& other)
     : isAtom(other.isAtom), value(other.value), elements(other.elements) {}
+
+//оператор присваивания
 
 Set& Set::operator=(const Set& other) {
     if (this != &other) {
@@ -26,6 +32,8 @@ Set& Set::operator=(const Set& other) {
     }
     return *this;
 }
+
+//убираем лишнее
 
 string Set::trim(const string& str) {
     size_t first = str.find_first_not_of(" \t\n\r");
