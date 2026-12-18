@@ -6,6 +6,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <windows.h>
 
 namespace {
 
@@ -180,6 +181,8 @@ void runOperation(WarehouseService& warehouse, MenuOperation operation) {
 } // namespace
 
 int main() {
+     SetConsoleCP(65001);      
+    SetConsoleOutputCP(65001); 
     WarehouseService warehouse;
     for (;;) {
         printMenu();
