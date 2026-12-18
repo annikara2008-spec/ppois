@@ -24,3 +24,8 @@ docs/
 # Системные файлы Windows
 Thumbs.db
 Desktop.ini
+
+# Архивы
+*.rar
+*.zip
+*.7z
