@@ -1,3 +1,4 @@
+
 #include "warehouse/BookWarehouse.hpp"
 
 #include <cmath>
@@ -6,7 +7,10 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+
+#ifdef _WIN32
 #include <windows.h>
+#endif
 
 namespace {
 
@@ -35,7 +39,9 @@ public:
 std::string prompt(const std::string& label) {
     std::cout << label;
     std::string value;
-    if (!std::getline(std::cin, value)) throw InputClosed("Ввод завершен");
+    if (!std::getline(std::cin, value)) {
+        throw InputClosed("Ввод завершен");
+    }
     return value;
 }
 
@@ -63,8 +69,13 @@ int promptInteger(const std::string& label, int minimum) {
     for (;;) {
         const std::string text = prompt(label);
         int result = 0;
-        if (parseInteger(text, result) && result >= minimum) return result;
-        std::cout << "Введите целое число не меньше " << minimum << ".\n";
+
+        if (parseInteger(text, result) && result >= minimum) {
+            return result;
+        }
+
+        std::cout << "Введите целое число не меньше "
+                  << minimum << ".\n";
     }
 }
 
@@ -72,7 +83,11 @@ double promptPrice() {
     for (;;) {
         const std::string text = prompt("Закупочная цена: ");
         double result = 0;
-        if (parsePrice(text, result) && result >= kMinimumPrice) return result;
+
+        if (parsePrice(text, result) && result >= kMinimumPrice) {
+            return result;
+        }
+
         std::cout << "Введите неотрицательную цену.\n";
     }
 }
@@ -82,20 +97,27 @@ void printCatalog(const WarehouseService& warehouse) {
         std::cout << "Каталог пуст.\n";
         return;
     }
+
     for (const BookEdition& edition : warehouse.catalog()) {
         const Book& book = edition.book;
-        std::cout << book.title << " | ISBN " << book.isbn.formatted()
-                  << " | остаток " << edition.stock << " | "
-                  << std::fixed << std::setprecision(kPriceDecimals) << edition.purchasePrice << " руб.\n";
+
+        std::cout << book.title
+                  << " | ISBN " << book.isbn.formatted()
+                  << " | остаток " << edition.stock
+                  << " | " << std::fixed
+                  << std::setprecision(kPriceDecimals)
+                  << edition.purchasePrice << " руб.\n";
     }
 }
 
 void printMenuItem(MenuOperation operation, const std::string& title) {
-    std::cout << static_cast<int>(operation) << ". " << title << '\n';
+    std::cout << static_cast<int>(operation)
+              << ". " << title << '\n';
 }
 
 void printMenu() {
     std::cout << "\n=== Книжный склад ===\n";
+
     printMenuItem(MenuOperation::ShowCatalog, "Показать каталог и остатки");
     printMenuItem(MenuOperation::AddBook, "Добавить книгу в каталог");
     printMenuItem(MenuOperation::ReceiveStock, "Принять поставку");
@@ -112,19 +134,24 @@ void addBook(WarehouseService& warehouse) {
     const std::string author = prompt("Автор: ");
     const double price = promptPrice();
     const int quantity = promptInteger("Начальный тираж: ", kMinimumQuantity);
+
     warehouse.addBook(title, isbn, author, price, quantity);
     std::cout << "Книга добавлена.\n";
 }
 
 void receiveStock(WarehouseService& warehouse) {
     const std::string isbn = prompt("ISBN-13: ");
-    const int quantity = promptInteger("Количество поступивших экземпляров: ", kMinimumQuantity);
+    const int quantity = promptInteger(
+        "Количество поступивших экземпляров: ", kMinimumQuantity
+    );
+
     warehouse.receiveStock(isbn, quantity);
     std::cout << "Поставка принята.\n";
 }
 
 void sellBook(WarehouseService& warehouse) {
     const std::string isbn = prompt("ISBN-13: ");
+
     warehouse.sellBook(isbn);
     std::cout << "Экземпляр продан, остаток обновлен.\n";
 }
@@ -132,11 +159,13 @@ void sellBook(WarehouseService& warehouse) {
 void reserveBook(WarehouseService& warehouse) {
     const std::string isbn = prompt("ISBN-13: ");
     const std::string barcode = warehouse.reserveBook(isbn);
+
     std::cout << "Резерв создан. Штрихкод: " << barcode << '\n';
 }
 
 void releaseReservation(WarehouseService& warehouse) {
     const std::string barcode = prompt("Штрихкод: ");
+
     warehouse.releaseReservation(barcode);
     std::cout << "Резерв снят.\n";
 }
@@ -144,8 +173,11 @@ void releaseReservation(WarehouseService& warehouse) {
 void generateReport(const WarehouseService& warehouse) {
     const std::string date = prompt("Дата отчета: ");
     const WarehouseReport report = warehouse.generateReport(date);
-    std::cout << "Отчет " << report.status() << ": экземпляров в учете — " << report.totalTitles
-              << ", стоимость — " << std::fixed << std::setprecision(kPriceDecimals)
+
+    std::cout << "Отчет " << report.status()
+              << ": экземпляров в учете — " << report.totalTitles
+              << ", стоимость — " << std::fixed
+              << std::setprecision(kPriceDecimals)
               << report.stockValue() << " руб.\n";
 }
 
@@ -154,24 +186,31 @@ void runOperation(WarehouseService& warehouse, MenuOperation operation) {
     case MenuOperation::ShowCatalog:
         printCatalog(warehouse);
         break;
+
     case MenuOperation::AddBook:
         addBook(warehouse);
         break;
+
     case MenuOperation::ReceiveStock:
         receiveStock(warehouse);
         break;
+
     case MenuOperation::SellBook:
         sellBook(warehouse);
         break;
+
     case MenuOperation::ReserveBook:
         reserveBook(warehouse);
         break;
+
     case MenuOperation::ReleaseReservation:
         releaseReservation(warehouse);
         break;
+
     case MenuOperation::GenerateReport:
         generateReport(warehouse);
         break;
+
     default:
         std::cout << "Нет такой операции.\n";
         break;
@@ -181,20 +220,36 @@ void runOperation(WarehouseService& warehouse, MenuOperation operation) {
 } // namespace
 
 int main() {
-     SetConsoleCP(65001);      
-    SetConsoleOutputCP(65001); 
+
+#ifdef _WIN32
+    SetConsoleCP(65001);
+    SetConsoleOutputCP(65001);
+#endif
+
     WarehouseService warehouse;
+
     for (;;) {
         printMenu();
+
         try {
-            const int code = promptInteger("Выберите операцию: ", kFirstMenuCode);
+            const int code = promptInteger(
+                "Выберите операцию: ", kFirstMenuCode
+            );
+
             const auto operation = static_cast<MenuOperation>(code);
-            if (operation == MenuOperation::Exit) return 0;
+
+            if (operation == MenuOperation::Exit) {
+                return 0;
+            }
+
             runOperation(warehouse, operation);
+
         } catch (const InputClosed&) {
             return 0;
+
         } catch (const WarehouseException& error) {
-            std::cout << "Операция не выполнена: " << error.what() << '\n';
+            std::cout << "Операция не выполнена: "
+                      << error.what() << '\n';
         }
     }
 }
