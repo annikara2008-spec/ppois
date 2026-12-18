@@ -1,12 +1,19 @@
+
 name: Lab 2 CI
 
 on:
   push:
     branches: [ feature2, main ]
-    paths: [ 'lab2/**', '.github/workflows/lab2-ci.yml' ]
+    tags: [ 'lab2-v*' ]
+    paths:
+      - 'lab2/**'
+      - '.github/workflows/lab2-ci.yml'
+
   pull_request:
     branches: [ main ]
-    paths: [ 'lab2/**', '.github/workflows/lab2-ci.yml' ]
+    paths:
+      - 'lab2/**'
+      - '.github/workflows/lab2-ci.yml'
 
 permissions:
   contents: write
@@ -22,6 +29,7 @@ jobs:
   lint:
     name: Статический анализ (cppcheck)
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -41,6 +49,7 @@ jobs:
   test:
     name: Сборка, тесты и покрытие
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -70,7 +79,7 @@ jobs:
           awk -v actual="$COVERAGE" -v threshold="$COVERAGE_THRESHOLD" \
               'BEGIN { if (actual + 0 < threshold + 0) { print "Покрытие ниже порога"; exit 1 } }'
 
-      - name: Публикация отчёта о покрытии как артефакта workflow
+      - name: Публикация отчёта о покрытии
         uses: actions/upload-artifact@v4
         with:
           name: lab2-coverage
@@ -79,8 +88,9 @@ jobs:
   release:
     name: Сборка и публикация релиза
     needs: [ lint, test ]
-    if: github.event_name == 'push'
+    if: startsWith(github.ref, 'refs/tags/lab2-v')
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -89,36 +99,48 @@ jobs:
 
       - name: Сборка автономного бинарника для Linux
         run: |
-          cmake -S . -B build-linux -G Ninja -DCMAKE_BUILD_TYPE=Release -DWAREHOUSE_STATIC=ON
+          cmake -S . -B build-linux -G Ninja \
+                -DCMAKE_BUILD_TYPE=Release \
+                -DWAREHOUSE_STATIC=ON
           cmake --build build-linux --target warehouse
           cp build-linux/warehouse warehouse-linux-x64
 
       - name: Сборка автономного исполняемого файла для Windows
         run: |
-          cmake -S . -B build-windows -G Ninja -DCMAKE_BUILD_TYPE=Release -DWAREHOUSE_STATIC=ON \
+          cmake -S . -B build-windows -G Ninja \
+                -DCMAKE_BUILD_TYPE=Release \
+                -DWAREHOUSE_STATIC=ON \
                 -DCMAKE_SYSTEM_NAME=Windows \
                 -DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-g++
           cmake --build build-windows --target warehouse
           cp build-windows/warehouse.exe warehouse-windows-x64.exe
 
-      - name: Проверка, что артефакт запускается без зависимостей
+      - name: Проверка Linux-бинарника
         run: |
           file warehouse-linux-x64
           printf '0\n' | ./warehouse-linux-x64 > /dev/null
           echo "Linux-бинарник запускается"
 
-      - name: Публикация в Releases
+      - name: Публикация в GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: lab2-v1.0.${{ github.run_number }}
-          name: Lab 2 Release (Build ${{ github.run_number }})
+          tag_name: ${{ github.ref_name }}
+          name: Lab 2 Release (${{ github.ref_name }})
           body: |
-            Книжный склад — автономные сборки консольного приложения.
+            # Книжный склад
 
-            - `warehouse-windows-x64.exe` — Windows 10+, зависимостей нет.
-            - `warehouse-linux-x64` — Linux x86-64, статическая линковка.
+            Автономные сборки консольного приложения.
 
-            Запуск: скачать файл и выполнить в терминале; управление — через цифровое меню.
+            ## Файлы
+
+            - warehouse-windows-x64.exe — Windows 10+, автономный исполняемый файл.
+            - warehouse-linux-x64 — Linux x86-64, статическая линковка.
+
+            ## Запуск
+
+            Скачайте соответствующий файл и выполните его в терминале.
+            Управление осуществляется через цифровое меню.
           files: |
             lab2/warehouse-windows-x64.exe
             lab2/warehouse-linux-x64
+          fail_on_unmatched_files: true
