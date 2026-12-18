@@ -1,0 +1,80 @@
+cmake_minimum_required(VERSION 3.16)
+project(BookWarehouse LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(warehouse_domain
+    WarehouseException.cpp
+    InvalidIsbnException.cpp
+    InvalidBarcodeException.cpp
+    InvalidAddressException.cpp
+    BookUnavailableException.cpp
+    CapacityExceededException.cpp
+    InvalidOrderStateException.cpp
+    InsufficientStockException.cpp
+    PaymentDeclinedException.cpp
+    InvalidReturnException.cpp
+    SupplierInactiveException.cpp
+    EmployeeUnavailableException.cpp
+    InvalidPriceException.cpp
+    Address.cpp
+    IsbnCode.cpp
+    Barcode.cpp
+    Author.cpp
+    Publisher.cpp
+    Genre.cpp
+    Book.cpp
+    BookEdition.cpp
+    BookCopy.cpp
+    Shelf.cpp
+    Rack.cpp
+    Zone.cpp
+    Warehouse.cpp
+    Supplier.cpp
+    PurchaseLine.cpp
+    PurchaseOrder.cpp
+    ReceiptLine.cpp
+    GoodsReceipt.cpp
+    Customer.cpp
+    SalesLine.cpp
+    SalesOrder.cpp
+    Reservation.cpp
+    PickingItem.cpp
+    PickingList.cpp
+    Package.cpp
+    Shipment.cpp
+    Invoice.cpp
+    InvoiceLine.cpp
+    Payment.cpp
+    ReturnRequest.cpp
+    ReturnItem.cpp
+    StockMovement.cpp
+    Inventory.cpp
+    ReorderRule.cpp
+    Employee.cpp
+    WorkShift.cpp
+    DiscountPolicy.cpp
+    TaxPolicy.cpp
+    AuditRecord.cpp
+    WarehouseReport.cpp
+    WarehouseService.cpp
+)
+target_include_directories(warehouse_domain PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+add_executable(warehouse main.cpp)
+target_link_libraries(warehouse PRIVATE warehouse_domain)
+
+add_executable(warehouse_tests tests.cpp)
+target_link_libraries(warehouse_tests PRIVATE warehouse_domain)
+
+enable_testing()
+add_test(NAME warehouse_unit_tests COMMAND warehouse_tests)
+
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(warehouse_domain PRIVATE -O0 --coverage)
+    target_compile_options(warehouse_tests PRIVATE -O0 --coverage)
+    target_link_options(warehouse PRIVATE --coverage)
+    target_link_options(warehouse_tests PRIVATE --coverage)
+endif()
